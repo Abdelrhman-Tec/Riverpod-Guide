@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل Riverpod الاحترافي الشامل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            line-height: 1.9;
+            color: #2c3e50;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 15s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .subtitle {
+            font-size: 1.4em;
+            font-weight: 300;
+            margin-bottom: 30px;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .meta {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            font-size: 1.1em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .meta-item {
+            background: rgba(255,255,255,0.2);
+            padding: 12px 25px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+        }
+
+        .content {
+            padding: 60px 50px;
+        }
+
+        .toc {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 50px;
+            border-right: 6px solid #667eea;
+        }
+
+        .toc h2 {
+            font-size: 2.2em;
+            color: #667eea;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .toc ul {
+            list-style: none;
+        }
+
+        .toc li {
+            font-size: 1.3em;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+
+        .toc li:hover {
+            padding-right: 15px;
+            color: #667eea;
+        }
+
+        .toc li::before {
+            content: '◆';
+            color: #667eea;
+            font-weight: bold;
+            margin-left: 15px;
+        }
+
+        .section {
+            margin-bottom: 60px;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border-right: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .section:hover {
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+            transform: translateX(-5px);
+        }
+
+        .section h2 {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 25px;
+            font-weight: 700;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .section h3 {
+            font-size: 2em;
+            color: #764ba2;
+            margin: 30px 0 20px;
+            font-weight: 600;
+        }
+
+        .section h4 {
+            font-size: 1.6em;
+            color: #34495e;
+            margin: 25px 0 15px;
+            font-weight: 600;
+        }
+
+        .section p {
+            font-size: 1.25em;
+            line-height: 2;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .info-box {
+            padding: 30px;
+            margin: 30px 0;
+            border-radius: 12px;
+            border-right: 5px solid;
+            font-size: 1.2em;
+            line-height: 1.9;
+        }
+
+        .info-box.success {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .info-box.warning {
+            background: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+
+        .info-box.info {
+            background: #d1ecf1;
+            border-color: #17a2b8;
+            color: #0c5460;
+        }
+
+        .info-box.danger {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .info-box strong {
+            font-size: 1.15em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .code-block {
+            margin: 30px 0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            direction: ltr;
+        }
+
+        .code-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            font-size: 1.15em;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            direction: rtl;
+        }
+
+        .code-lang {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 30px;
+            overflow-x: auto;
+            margin: 0;
+            font-family: 'Fira Code', monospace;
+            font-size: 1.1em;
+            line-height: 1.8;
+            direction: ltr;
+            text-align: left;
+        }
+
+        code {
+            font-family: 'Fira Code', monospace;
+            background: #282c34;
+            color: #61dafb;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 1.05em;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .keyword { color: #c678dd; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .function { color: #61dafb; }
+        .number { color: #d19a66; }
+        .class-name { color: #e5c07b; }
+
+        .comparison-table {
+            width: 100%;
+            margin: 30px 0;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 20px;
+            font-size: 1.2em;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .comparison-table tr:hover {
+            background: #e8eaf6;
+        }
+
+        ul, ol {
+            margin: 25px 0;
+            padding-right: 40px;
+        }
+
+        li {
+            font-size: 1.25em;
+            margin-bottom: 15px;
+            line-height: 1.9;
+        }
+
+        ul li::marker {
+            color: #667eea;
+            font-size: 1.3em;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-top: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .feature-card h4 {
+            color: #667eea;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+        }
+
+        .feature-card p {
+            font-size: 1.15em;
+            color: #555;
+        }
+
+        .example-card {
+            background: white;
+            padding: 35px;
+            margin: 35px 0;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-right: 5px solid #28a745;
+        }
+
+        .example-card h4 {
+            color: #28a745;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .example-description {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-size: 1.2em;
+            border-right: 3px solid #28a745;
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+        }
+
+        .footer a {
+            color: #61dafb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            .section {
+                page-break-inside: avoid;
+            }
+            .code-block {
+                page-break-inside: avoid;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 18px;
+            background: #667eea;
+            color: white;
+            border-radius: 25px;
+            font-size: 0.9em;
+            margin: 5px;
+            font-weight: 600;
+        }
+
+        .badge.pro {
+            background: #28a745;
+        }
+
+        .badge.advanced {
+            background: #dc3545;
+        }
+
+        .badge.beginner {
+            background: #17a2b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 دليل Riverpod الاحترافي الشامل</h1>
+            <p class="subtitle">دليلك الكامل لإتقان إدارة الحالة في Flutter</p>
+            <div class="meta">
+                <div class="meta-item">📝 إعداد: Abdelrhman Nada</div>
+                <div class="meta-item">📅 16 نوفمبر 2025</div>
+                <div class="meta-item">📖 الإصدار: 3.0 الكامل</div>
+                <div class="meta-item">⚖️ الترخيص: MIT</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="toc">
+                <h2>📚 المحتويات</h2>
+                <ul>
+                    <li>مقدمة شاملة عن Riverpod</li>
+                    <li>لماذا Riverpod؟ مقارنة تفصيلية</li>
+                    <li>المفاهيم الأساسية والأنواع</li>
+                    <li>StateNotifierProvider - الأكثر قوة</li>
+                    <li>FutureProvider & StreamProvider</li>
+                    <li>ChangeNotifierProvider</li>
+                    <li>Family & AutoDispose Modifiers</li>
+                    <li>15+ مثال عملي متقدم</li>
+                    <li>أفضل الممارسات والهيكلة</li>
+                    <li>الاختبارات Unit Testing</li>
+                    <li>تمارين تطبيقية</li>
+                </ul>
+            </div>
+
+            <!-- باقي المحتوى السابق بدون تغيير -->
+            <div class="section">
+                <h2>🎯 مقدمة شاملة</h2>
+                <p>
+                    <strong>Riverpod</strong> هو إطار عمل قوي ومتطور لإدارة الحالة (State Management) في Flutter و Dart، 
+                    صممه المطور البارع <strong>Remi Rousselet</strong> (مؤلف مكتبة Provider الأصلية).
+                </p>
+                
+                <div class="info-box info">
+                    <strong>💡 لماذا تم تطوير Riverpod؟</strong>
+                    تم إنشاء Riverpod لمعالجة القيود والتحديات التي واجهها المطورون مع حلول إدارة الحالة التقليدية، 
+                    مع توفير حل أكثر أمانًا وقابلية للاختبار ومرونة.
+                </div>
+
+                <h3>✨ المزايا الرئيسية</h3>
+                <div class="features">
+                    <div class="feature-card">
+                        <h4>🔒 Null Safety</h4>
+                        <p>آمن تمامًا من ناحية null safety، مما يقلل من الأخطاء في وقت التشغيل</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>🧪 قابل للاختبار</h4>
+                        <p>سهل الاختبار بشكل استثنائي باستخدام ProviderContainer دون الحاجة لـ BuildContext</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>🎯 مستقل عن Context</h4>
+                        <p>لا يعتمد على BuildContext، مما يتيح استخدامه في أي مكان بالتطبيق</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>♻️ إدارة تلقائية للذاكرة</h4>
+                        <p>دعم AutoDispose لتحرير الموارد تلقائيًا عند عدم الحاجة إليها</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>🔗 مرونة في الربط</h4>
+                        <p>يوفر مرونة كبيرة في ربط البيانات بالواجهات وإدارة التبعيات</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>📦 دعم Family</h4>
+                        <p>إمكانية تمرير معاملات ديناميكية للـ Providers</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- المقارنة -->
+            <div class="section">
+                <h2>⚖️ لماذا Riverpod؟ مقارنة شاملة</h2>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>الميزة</th>
+                            <th>Provider</th>
+                            <th>Bloc</th>
+                            <th>Riverpod</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>سهولة التعلم</strong></td>
+                            <td>✅ سهل جدًا</td>
+                            <td>⚠️ صعب نسبيًا</td>
+                            <td>✅ سهل ومرن</td>
+                        </tr>
+                        <tr>
+                            <td><strong>الاعتماد على Context</strong></td>
+                            <td>❌ يعتمد على BuildContext</td>
+                            <td>✅ لا يعتمد</td>
+                            <td>✅ لا يعتمد</td>
+                        </tr>
+                        <tr>
+                            <td><strong>قابلية الاختبار</strong></td>
+                            <td>⚠️ متوسطة</td>
+                            <td>✅ ممتازة</td>
+                            <td>✅ ممتازة جدًا</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Boilerplate Code</strong></td>
+                            <td>✅ قليل</td>
+                            <td>❌ كثير</td>
+                            <td>✅ قليل ومنظم</td>
+                        </tr>
+                        <tr>
+                            <td><strong>إدارة الذاكرة</strong></td>
+                            <td>⚠️ يدوية</td>
+                            <td>✅ جيدة</td>
+                            <td>✅ تلقائية (AutoDispose)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>المشاريع الكبيرة</strong></td>
+                            <td>⚠️ يصبح معقدًا</td>
+                            <td>✅ ممتاز</td>
+                            <td>✅ ممتاز جدًا</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- StateProvider بالتفصيل -->
+            <div class="section">
+                <h2>3️⃣ StateProvider - للقيم البسيطة المتغيرة</h2>
+                <span class="badge beginner">مثالي للمبتدئين</span>
+                <p>
+                    مناسب للقيم البسيطة القابلة للتغيير مثل الأعداد، boolean، أو نصوص بسيطة.
+                </p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>providers/counter_provider.dart</span>
+                        <span class="code-lang">Dart</span>
+                    </div>
+                    <pre><code><span class="comment">// إنشاء StateProvider بسيط</span>
+<span class="keyword">final</span> counterProvider = <span class="class-name">StateProvider</span>&lt;<span class="keyword">int</span>&gt;((ref) {
+  <span class="keyword">return</span> <span class="number">0</span>; <span class="comment">// القيمة الابتدائية</span>
+});
+
+<span class="comment">// مثال آخر: تبديل الوضع الليلي</span>
+<span class="keyword">final</span> darkModeProvider = <span class="class-name">StateProvider</span>&lt;<span class="keyword">bool</span>&gt;((ref) =&gt; <span class="keyword">false</span>);
+
+<span class="comment">// مثال: اختيار اللغة</span>
+<span class="keyword">final</span> languageProvider = <span class="class-name">StateProvider</span>&lt;<span class="class-name">String</span>&gt;((ref) =&gt; <span class="string">'ar'</span>);</code></pre>
+                </div>
+
+                <div class="example-card">
+                    <h4>📱 مثال كامل: تطبيق عداد مع ميزات إضافية</h4>
+                    <div class="example-description">
+                        سنبني عداد متقدم يحفظ القيمة ويوفر خيارات متعددة
+                    </div>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>screens/counter_screen.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">class</span> <span class="class-name">CounterScreen</span> <span class="keyword">extends</span> <span class="class-name">ConsumerWidget</span> {
+  <span class="keyword">const</span> <span class="class-name">CounterScreen</span>({<span class="class-name">Key</span>? key}) : <span class="keyword">super</span>(key: key);
+
+  <span class="keyword">@override</span>
+  <span class="class-name">Widget</span> <span class="function">build</span>(<span class="class-name">BuildContext</span> context, <span class="class-name">WidgetRef</span> ref) {
+    <span class="comment">// قراءة القيمة</span>
+    <span class="keyword">final</span> counter = ref.<span class="function">watch</span>(counterProvider);
+    
+    <span class="keyword">return</span> <span class="class-name">Scaffold</span>(
+      appBar: <span class="class-name">AppBar</span>(
+        title: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'العداد المتقدم'</span>),
+        actions: [
+          <span class="class-name">IconButton</span>(
+            icon: <span class="keyword">const</span> <span class="class-name">Icon</span>(<span class="class-name">Icons</span>.refresh),
+            onPressed: () {
+              <span class="comment">// إعادة تعيين العداد</span>
+              ref.<span class="function">read</span>(counterProvider.notifier).state = <span class="number">0</span>;
+            },
+          ),
+        ],
+      ),
+      body: <span class="class-name">Center</span>(
+        child: <span class="class-name">Column</span>(
+          mainAxisAlignment: <span class="class-name">MainAxisAlignment</span>.center,
+          children: [
+            <span class="keyword">const</span> <span class="class-name">Text</span>(
+              <span class="string">'عدد الضغطات:'</span>,
+              style: <span class="class-name">TextStyle</span>(fontSize: <span class="number">24</span>),
+            ),
+            <span class="class-name">Text</span>(
+              <span class="string">'$counter'</span>,
+              style: <span class="class-name">Theme</span>.<span class="function">of</span>(context).textTheme.headline1,
+            ),
+            <span class="keyword">const</span> <span class="class-name">SizedBox</span>(height: <span class="number">40</span>),
+            <span class="class-name">Row</span>(
+              mainAxisAlignment: <span class="class-name">MainAxisAlignment</span>.spaceEvenly,
+              children: [
+                <span class="class-name">FloatingActionButton</span>(
+                  onPressed: () {
+                    <span class="comment">// إنقاص القيمة</span>
+                    ref.<span class="function">read</span>(counterProvider.notifier).state--;
+                  },
+                  child: <span class="keyword">const</span> <span class="class-name">Icon</span>(<span class="class-name">Icons</span>.remove),
+                ),
+                <span class="class-name">FloatingActionButton</span>(
+                  onPressed: () {
+                    <span class="comment">// زيادة القيمة</span>
+                    ref.<span class="function">read</span>(counterProvider.notifier).state++;
+                  },
+                  child: <span class="keyword">const</span> <span class="class-name">Icon</span>(<span class="class-name">Icons</span>.add),
+                ),
+                <span class="class-name">FloatingActionButton</span>(
+                  onPressed: () {
+                    <span class="comment">// زيادة بمقدار 10</span>
+                    ref.<span class="function">read</span>(counterProvider.notifier).state += <span class="number">10</span>;
+                  },
+                  child: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'+10'</span>),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="info-box warning">
+                    <strong>⚠️ متى لا تستخدم StateProvider؟</strong>
+                    لا تستخدم StateProvider للحالات المعقدة أو التي تحتوي على منطق أعمال. استخدم StateNotifierProvider بدلاً منه.
+                </div>
+            </div>
+
+            <!-- StateNotifierProvider -->
+            <div class="section">
+                <h2>4️⃣ StateNotifierProvider - الأكثر قوة</h2>
+                <span class="badge pro">للمحترفين</span>
+                <p>
+                    هذا هو النوع الأكثر استخدامًا في التطبيقات الحقيقية. يُستخدم لإدارة حالات معقدة مع منطق أعمال.
+                </p>
+
+                <h3>📋 خطوات الاستخدام</h3>
+                <ol>
+                    <li>إنشاء كلاس للحالة (State Class)</li>
+                    <li>إنشاء كلاس StateNotifier</li>
+                    <li>إنشاء Provider</li>
+                    <li>استخدامه في الواجهة</li>
+                </ol>
+
+                <div class="example-card">
+                    <h4>📱 مثال: نظام إدارة مهام To-Do كامل</h4>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>models/todo.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="comment">// 1. نموذج المهمة</span>
+<span class="keyword">class</span> <span class="class-name">Todo</span> {
+  <span class="keyword">final</span> <span class="class-name">String</span> id;
+  <span class="keyword">final</span> <span class="class-name">String</span> title;
+  <span class="keyword">final</span> <span class="class-name">String</span>? description;
+  <span class="keyword">final</span> <span class="keyword">bool</span> isCompleted;
+  <span class="keyword">final</span> <span class="class-name">DateTime</span> createdAt;
+
+  <span class="class-name">Todo</span>({
+    required <span class="keyword">this</span>.id,
+    required <span class="keyword">this</span>.title,
+    <span class="keyword">this</span>.description,
+    <span class="keyword">this</span>.isCompleted = <span class="keyword">false</span>,
+    required <span class="keyword">this</span>.createdAt,
+  });
+
+  <span class="comment">// نسخ الكائن مع تعديلات</span>
+  <span class="class-name">Todo</span> <span class="function">copyWith</span>({
+    <span class="class-name">String</span>? id,
+    <span class="class-name">String</span>? title,
+    <span class="class-name">String</span>? description,
+    <span class="keyword">bool</span>? isCompleted,
+    <span class="class-name">DateTime</span>? createdAt,
+  }) {
+    <span class="keyword">return</span> <span class="class-name">Todo</span>(
+      id: id ?? <span class="keyword">this</span>.id,
+      title: title ?? <span class="keyword">this</span>.title,
+      description: description ?? <span class="keyword">this</span>.description,
+      isCompleted: isCompleted ?? <span class="keyword">this</span>.isCompleted,
+      createdAt: createdAt ?? <span class="keyword">this</span>.createdAt,
+    );
+  }
+}</code></pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>providers/todo_provider.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">import</span> <span class="string">'package:flutter_riverpod/flutter_riverpod.dart'</span>;
+<span class="keyword">import</span> <span class="string">'../models/todo.dart'</span>;
+
+<span class="comment">// 2. كلاس StateNotifier لإدارة المهام</span>
+<span class="keyword">class</span> <span class="class-name">TodoNotifier</span> <span class="keyword">extends</span> <span class="class-name">StateNotifier</span>&lt;<span class="class-name">List</span>&lt;<span class="class-name">Todo</span>&gt;&gt; {
+  <span class="class-name">TodoNotifier</span>() : <span class="keyword">super</span>([]);
+
+  <span class="comment">// إضافة مهمة جديدة</span>
+  <span class="keyword">void</span> <span class="function">addTodo</span>(<span class="class-name">String</span> title, {<span class="class-name">String</span>? description}) {
+    <span class="keyword">final</span> newTodo = <span class="class-name">Todo</span>(
+      id: <span class="class-name">DateTime</span>.<span class="function">now</span>().<span class="function">toString</span>(),
+      title: title,
+      description: description,
+      createdAt: <span class="class-name">DateTime</span>.<span class="function">now</span>(),
+    );
+    
+    <span class="comment">// إضافة المهمة للقائمة</span>
+    state = [...state, newTodo];
+  }
+
+  <span class="comment">// تبديل حالة المهمة (مكتملة/غير مكتملة)</span>
+  <span class="keyword">void</span> <span class="function">toggleTodo</span>(<span class="class-name">String</span> id) {
+    state = [
+      <span class="keyword">for</span> (<span class="keyword">final</span> todo <span class="keyword">in</span> state)
+        <span class="keyword">if</span> (todo.id == id)
+          todo.<span class="function">copyWith</span>(isCompleted: !todo.isCompleted)
+        <span class="keyword">else</span>
+          todo,
+    ];
+  }
+
+  <span class="comment">// حذف مهمة</span>
+  <span class="keyword">void</span> <span class="function">removeTodo</span>(<span class="class-name">String</span> id) {
+    state = state.<span class="function">where</span>((todo) =&gt; todo.id != id).<span class="function">toList</span>();
+  }
+
+  <span class="comment">// تعديل مهمة</span>
+  <span class="keyword">void</span> <span class="function">editTodo</span>(<span class="class-name">String</span> id, {<span class="class-name">String</span>? title, <span class="class-name">String</span>? description}) {
+    state = [
+      <span class="keyword">for</span> (<span class="keyword">final</span> todo <span class="keyword">in</span> state)
+        <span class="keyword">if</span> (todo.id == id)
+          todo.<span class="function">copyWith</span>(
+            title: title ?? todo.title,
+            description: description ?? todo.description,
+          )
+        <span class="keyword">else</span>
+          todo,
+    ];
+  }
+
+  <span class="comment">// حذف جميع المهام المكتملة</span>
+  <span class="keyword">void</span> <span class="function">removeCompletedTodos</span>() {
+    state = state.<span class="function">where</span>((todo) =&gt; !todo.isCompleted).<span class="function">toList</span>();
+  }
+}
+
+<span class="comment">// 3. إنشاء Provider</span>
+<span class="keyword">final</span> todoProvider = <span class="class-name">StateNotifierProvider</span>&lt;<span class="class-name">TodoNotifier</span>, <span class="class-name">List</span>&lt;<span class="class-name">Todo</span>&gt;&gt;((ref) {
+  <span class="keyword">return</span> <span class="class-name">TodoNotifier</span>();
+});
+
+<span class="comment">// Providers إضافية للفلترة والإحصائيات</span>
+<span class="keyword">final</span> completedTodosProvider = <span class="class-name">Provider</span>&lt;<span class="class-name">List</span>&lt;<span class="class-name">Todo</span>&gt;&gt;((ref) {
+  <span class="keyword">final</span> todos = ref.<span class="function">watch</span>(todoProvider);
+  <span class="keyword">return</span> todos.<span class="function">where</span>((todo) =&gt; todo.isCompleted).<span class="function">toList</span>();
+});
+
+<span class="keyword">final</span> pendingTodosProvider = <span class="class-name">Provider</span>&lt;<span class="class-name">List</span>&lt;<span class="class-name">Todo</span>&gt;&gt;((ref) {
+  <span class="keyword">final</span> todos = ref.<span class="function">watch</span>(todoProvider);
+  <span class="keyword">return</span> todos.<span class="function">where</span>((todo) =&gt; !todo.isCompleted).<span class="function">toList</span>();
+});
+
+<span class="keyword">final</span> todoStatsProvider = <span class="class-name">Provider</span>&lt;<span class="class-name">Map</span>&lt;<span class="class-name">String</span>, <span class="keyword">int</span>&gt;&gt;((ref) {
+  <span class="keyword">final</span> todos = ref.<span class="function">watch</span>(todoProvider);
+  <span class="keyword">final</span> completed = todos.<span class="function">where</span>((t) =&gt; t.isCompleted).<span class="function">length</span>;
+  <span class="keyword">final</span> pending = todos.<span class="function">length</span> - completed;
+  
+  <span class="keyword">return</span> {
+    <span class="string">'total'</span>: todos.<span class="function">length</span>,
+    <span class="string">'completed'</span>: completed,
+    <span class="string">'pending'</span>: pending,
+  };
+});</code></pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>screens/todo_screen.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="comment">// 4. استخدامه في الواجهة</span>
+<span class="keyword">class</span> <span class="class-name">TodoScreen</span> <span class="keyword">extends</span> <span class="class-name">ConsumerWidget</span> {
+  <span class="keyword">const</span> <span class="class-name">TodoScreen</span>({<span class="class-name">Key</span>? key}) : <span class="keyword">super</span>(key: key);
+
+  <span class="keyword">@override</span>
+  <span class="class-name">Widget</span> <span class="function">build</span>(<span class="class-name">BuildContext</span> context, <span class="class-name">WidgetRef</span> ref) {
+    <span class="keyword">final</span> todos = ref.<span class="function">watch</span>(todoProvider);
+    <span class="keyword">final</span> stats = ref.<span class="function">watch</span>(todoStatsProvider);
+
+    <span class="keyword">return</span> <span class="class-name">Scaffold</span>(
+      appBar: <span class="class-name">AppBar</span>(
+        title: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'إدارة المهام'</span>),
+        actions: [
+          <span class="class-name">IconButton</span>(
+            icon: <span class="keyword">const</span> <span class="class-name">Icon</span>(<span class="class-name">Icons</span>.delete_sweep),
+            onPressed: () {
+              ref.<span class="function">read</span>(todoProvider.notifier).<span class="function">removeCompletedTodos</span>();
+            },
+            tooltip: <span class="string">'حذف المهام المكتملة'</span>,
+          ),
+        ],
+      ),
+      body: <span class="class-name">Column</span>(
+        children: [
+          <span class="comment">// بطاقة الإحصائيات</span>
+          <span class="class-name">Container</span>(
+            padding: <span class="keyword">const</span> <span class="class-name">EdgeInsets</span>.<span class="function">all</span>(<span class="number">16</span>),
+            color: <span class="class-name">Colors</span>.blue.<span class="function">shade50</span>,
+            child: <span class="class-name">Row</span>(
+              mainAxisAlignment: <span class="class-name">MainAxisAlignment</span>.spaceAround,
+              children: [
+                <span class="class-name">_StatCard</span>(
+                  title: <span class="string">'المجموع'</span>,
+                  value: stats[<span class="string">'total'</span>]!,
+                  color: <span class="class-name">Colors</span>.blue,
+                ),
+                <span class="class-name">_StatCard</span>(
+                  title: <span class="string">'المكتمل'</span>,
+                  value: stats[<span class="string">'completed'</span>]!,
+                  color: <span class="class-name">Colors</span>.green,
+                ),
+                <span class="class-name">_StatCard</span>(
+                  title: <span class="string">'المعلق'</span>,
+                  value: stats[<span class="string">'pending'</span>]!,
+                  color: <span class="class-name">Colors</span>.orange,
+                ),
+              ],
+            ),
+          ),
+          <span class="comment">// قائمة المهام</span>
+          <span class="class-name">Expanded</span>(
+            child: todos.<span class="function">isEmpty</span>
+                ? <span class="class-name">Center</span>(
+                    child: <span class="class-name">Column</span>(
+                      mainAxisAlignment: <span class="class-name">MainAxisAlignment</span>.center,
+                      children: [
+                        <span class="class-name">Icon</span>(
+                          <span class="class-name">Icons</span>.inbox,
+                          size: <span class="number">100</span>,
+                          color: <span class="class-name">Colors</span>.grey,
+                        ),
+                        <span class="keyword">const</span> <span class="class-name">SizedBox</span>(height: <span class="number">16</span>),
+                        <span class="class-name">Text</span>(
+                          <span class="string">'لا توجد مهام حتى الآن'</span>,
+                          style: <span class="class-name">TextStyle</span>(
+                            fontSize: <span class="number">20</span>,
+                            color: <span class="class-name">Colors</span>.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : <span class="class-name">ListView</span>.<span class="function">builder</span>(
+                    itemCount: todos.<span class="function">length</span>,
+                    itemBuilder: (context, index) {
+                      <span class="keyword">final</span> todo = todos[index];
+                      <span class="keyword">return</span> <span class="class-name">Dismissible</span>(
+                        key: <span class="class-name">Key</span>(todo.id),
+                        background: <span class="class-name">Container</span>(
+                          color: <span class="class-name">Colors</span>.red,
+                          alignment: <span class="class-name">Alignment</span>.centerLeft,
+                          padding: <span class="keyword">const</span> <span class="class-name">EdgeInsets</span>.<span class="function">only</span>(left: <span class="number">20</span>),
+                          child: <span class="keyword">const</span> <span class="class-name">Icon</span>(
+                            <span class="class-name">Icons</span>.delete,
+                            color: <span class="class-name">Colors</span>.white,
+                          ),
+                        ),
+                        onDismissed: (_) {
+                          ref
+                              .<span class="function">read</span>(todoProvider.notifier)
+                              .<span class="function">removeTodo</span>(todo.id);
+                        },
+                        child: <span class="class-name">ListTile</span>(
+                          leading: <span class="class-name">Checkbox</span>(
+                            value: todo.isCompleted,
+                            onChanged: (_) {
+                              ref
+                                  .<span class="function">read</span>(todoProvider.notifier)
+                                  .<span class="function">toggleTodo</span>(todo.id);
+                            },
+                          ),
+                          title: <span class="class-name">Text</span>(
+                            todo.title,
+                            style: <span class="class-name">TextStyle</span>(
+                              decoration: todo.isCompleted
+                                  ? <span class="class-name">TextDecoration</span>.lineThrough
+                                  : <span class="keyword">null</span>,
+                            ),
+                          ),
+                          subtitle: todo.description != <span class="keyword">null</span>
+                              ? <span class="class-name">Text</span>(todo.description!)
+                              : <span class="keyword">null</span>,
+                          trailing: <span class="class-name">IconButton</span>(
+                            icon: <span class="keyword">const</span> <span class="class-name">Icon</span>(<span class="class-name">Icons</span>.edit),
+                            onPressed: () {
+                              <span class="function">_showEditDialog</span>(context, ref, todo);
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+      floatingActionButton: <span class="class-name">FloatingActionButton</span>(
+        onPressed: () {
+          <span class="function">_showAddDialog</span>(context, ref);
+        },
+        child: <span class="keyword">const</span> <span class="class-name">Icon</span>(<span class="class-name">Icons</span>.add),
+      ),
+    );
+  }
+
+  <span class="keyword">void</span> <span class="function">_showAddDialog</span>(<span class="class-name">BuildContext</span> context, <span class="class-name">WidgetRef</span> ref) {
+    <span class="keyword">final</span> titleController = <span class="class-name">TextEditingController</span>();
+    <span class="keyword">final</span> descController = <span class="class-name">TextEditingController</span>();
+
+    <span class="function">showDialog</span>(
+      context: context,
+      builder: (context) =&gt; <span class="class-name">AlertDialog</span>(
+        title: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'إضافة مهمة جديدة'</span>),
+        content: <span class="class-name">Column</span>(
+          mainAxisSize: <span class="class-name">MainAxisSize</span>.min,
+          children: [
+            <span class="class-name">TextField</span>(
+              controller: titleController,
+              decoration: <span class="keyword">const</span> <span class="class-name">InputDecoration</span>(
+                labelText: <span class="string">'العنوان'</span>,
+                border: <span class="class-name">OutlineInputBorder</span>(),
+              ),
+            ),
+            <span class="keyword">const</span> <span class="class-name">SizedBox</span>(height: <span class="number">16</span>),
+            <span class="class-name">TextField</span>(
+              controller: descController,
+              decoration: <span class="keyword">const</span> <span class="class-name">InputDecoration</span>(
+                labelText: <span class="string">'الوصف (اختياري)'</span>,
+                border: <span class="class-name">OutlineInputBorder</span>(),
+              ),
+              maxLines: <span class="number">3</span>,
+            ),
+          ],
+        ),
+        actions: [
+          <span class="class-name">TextButton</span>(
+            onPressed: () =&gt; <span class="class-name">Navigator</span>.<span class="function">pop</span>(context),
+            child: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'إلغاء'</span>),
+          ),
+          <span class="class-name">ElevatedButton</span>(
+            onPressed: () {
+              <span class="keyword">if</span> (titleController.text.<span class="function">isNotEmpty</span>) {
+                ref.<span class="function">read</span>(todoProvider.notifier).<span class="function">addTodo</span>(
+                      titleController.text,
+                      description: descController.text.<span class="function">isEmpty</span>
+                          ? <span class="keyword">null</span>
+                          : descController.text,
+                    );
+                <span class="class-name">Navigator</span>.<span class="function">pop</span>(context);
+              }
+            },
+            child: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'إضافة'</span>),
+          ),
+        ],
+      ),
+    );
+  }
+
+  <span class="keyword">void</span> <span class="function">_showEditDialog</span>(
+    <span class="class-name">BuildContext</span> context,
+    <span class="class-name">WidgetRef</span> ref,
+    <span class="class-name">Todo</span> todo,
+  ) {
+    <span class="keyword">final</span> titleController = <span class="class-name">TextEditingController</span>(text: todo.title);
+    <span class="keyword">final</span> descController = <span class="class-name">TextEditingController</span>(text: todo.description ?? <span class="string">''</span>);
+
+    <span class="function">showDialog</span>(
+      context: context,
+      builder: (context) =&gt; <span class="class-name">AlertDialog</span>(
+        title: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'تعديل المهمة'</span>),
+        content: <span class="class-name">Column</span>(
+          mainAxisSize: <span class="class-name">MainAxisSize</span>.min,
+          children: [
+            <span class="class-name">TextField</span>(
+              controller: titleController,
+              decoration: <span class="keyword">const</span> <span class="class-name">InputDecoration</span>(
+                labelText: <span class="string">'العنوان'</span>,
+                border: <span class="class-name">OutlineInputBorder</span>(),
+              ),
+            ),
+            <span class="keyword">const</span> <span class="class-name">SizedBox</span>(height: <span class="number">16</span>),
+            <span class="class-name">TextField</span>(
+              controller: descController,
+              decoration: <span class="keyword">const</span> <span class="class-name">InputDecoration</span>(
+                labelText: <span class="string">'الوصف'</span>,
+                border: <span class="class-name">OutlineInputBorder</span>(),
+              ),
+              maxLines: <span class="number">3</span>,
+            ),
+          ],
+        ),
+        actions: [
+          <span class="class-name">TextButton</span>(
+            onPressed: () =&gt; <span class="class-name">Navigator</span>.<span class="function">pop</span>(context),
+            child: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'إلغاء'</span>),
+          ),
+          <span class="class-name">ElevatedButton</span>(
+            onPressed: () {
+              ref.<span class="function">read</span>(todoProvider.notifier).<span class="function">editTodo</span>(
+                    todo.id,
+                    title: titleController.text,
+                    description: descController.text,
+                  );
+              <span class="class-name">Navigator</span>.<span class="function">pop</span>(context);
+            },
+            child: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'حفظ'</span>),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+<span class="comment">// Widget للإحصائيات</span>
+<span class="keyword">class</span> <span class="class-name">_StatCard</span> <span class="keyword">extends</span> <span class="class-name">StatelessWidget</span> {
+  <span class="keyword">final</span> <span class="class-name">String</span> title;
+  <span class="keyword">final</span> <span class="keyword">int</span> value;
+  <span class="keyword">final</span> <span class="class-name">Color</span> color;
+
+  <span class="keyword">const</span> <span class="class-name">_StatCard</span>({
+    required <span class="keyword">this</span>.title,
+    required <span class="keyword">this</span>.value,
+    required <span class="keyword">this</span>.color,
+  });
+
+  <span class="keyword">@override</span>
+  <span class="class-name">Widget</span> <span class="function">build</span>(<span class="class-name">BuildContext</span> context) {
+    <span class="keyword">return</span> <span class="class-name">Column</span>(
+      children: [
+        <span class="class-name">Text</span>(
+          title,
+          style: <span class="class-name">TextStyle</span>(
+            fontSize: <span class="number">14</span>,
+            color: <span class="class-name">Colors</span>.grey[<span class="number">700</span>],
+          ),
+        ),
+        <span class="keyword">const</span> <span class="class-name">SizedBox</span>(height: <span class="number">8</span>),
+        <span class="class-name">Container</span>(
+          padding: <span class="keyword">const</span> <span class="class-name">EdgeInsets</span>.<span class="function">all</span>(<span class="number">12</span>),
+          decoration: <span class="class-name">BoxDecoration</span>(
+            color: color,
+            shape: <span class="class-name">BoxShape</span>.circle,
+          ),
+          child: <span class="class-name">Text</span>(
+            <span class="string">'$value'</span>,
+            style: <span class="keyword">const</span> <span class="class-name">TextStyle</span>(
+              fontSize: <span class="number">20</span>,
+              fontWeight: <span class="class-name">FontWeight</span>.bold,
+              color: <span class="class-name">Colors</span>.white,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FutureProvider -->
+            <div class="section">
+                <h2>5️⃣ FutureProvider - للعمليات غير المتزامنة</h2>
+                <span class="badge advanced">متقدم</span>
+                <p>
+                    يُستخدم لجلب البيانات من API أو قاعدة بيانات بشكل غير متزامن. مثالي للعمليات التي تُنفذ مرة واحدة.
+                </p>
+
+                <div class="example-card">
+                    <h4>📱 مثال: جلب بيانات المستخدمين من API</h4>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>models/user.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">class</span> <span class="class-name">User</span> {
+  <span class="keyword">final</span> <span class="keyword">int</span> id;
+  <span class="keyword">final</span> <span class="class-name">String</span> name;
+  <span class="keyword">final</span> <span class="class-name">String</span> email;
+  <span class="keyword">final</span> <span class="class-name">String</span> avatar;
+
+  <span class="class-name">User</span>({
+    required <span class="keyword">this</span>.id,
+    required <span class="keyword">this</span>.name,
+    required <span class="keyword">this</span>.email,
+    required <span class="keyword">this</span>.avatar,
+  });
+
+  <span class="keyword">factory</span> <span class="class-name">User</span>.<span class="function">fromJson</span>(<span class="class-name">Map</span>&lt;<span class="class-name">String</span>, <span class="keyword">dynamic</span>&gt; json) {
+    <span class="keyword">return</span> <span class="class-name">User</span>(
+      id: json[<span class="string">'id'</span>],
+      name: json[<span class="string">'name'</span>],
+      email: json[<span class="string">'email'</span>],
+      avatar: json[<span class="string">'avatar'</span>] ?? <span class="string">'https://via.placeholder.com/150'</span>,
+    );
+  }
+}</code></pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>services/user_service.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">import</span> <span class="string">'dart:convert'</span>;
+<span class="keyword">import</span> <span class="string">'package:http/http.dart'</span> <span class="keyword">as</span> http;
+<span class="keyword">import</span> <span class="string">'../models/user.dart'</span>;
+
+<span class="keyword">class</span> <span class="class-name">UserService</span> {
+  <span class="keyword">static</span> <span class="keyword">const</span> baseUrl = <span class="string">'https://jsonplaceholder.typicode.com'</span>;
+
+  <span class="comment">// جلب جميع المستخدمين</span>
+  <span class="keyword">static</span> <span class="class-name">Future</span>&lt;<span class="class-name">List</span>&lt;<span class="class-name">User</span>&gt;&gt; <span class="function">fetchUsers</span>() <span class="keyword">async</span> {
+    <span class="keyword">try</span> {
+      <span class="keyword">final</span> response = <span class="keyword">await</span> http.<span class="function">get</span>(
+        <span class="class-name">Uri</span>.<span class="function">parse</span>(<span class="string">'$baseUrl/users'</span>),
+      );
+
+      <span class="keyword">if</span> (response.statusCode == <span class="number">200</span>) {
+        <span class="keyword">final</span> <span class="class-name">List</span> data = json.<span class="function">decode</span>(response.body);
+        <span class="keyword">return</span> data.<span class="function">map</span>((json) =&gt; <span class="class-name">User</span>.<span class="function">fromJson</span>(json)).<span class="function">toList</span>();
+      } <span class="keyword">else</span> {
+        <span class="keyword">throw</span> <span class="class-name">Exception</span>(<span class="string">'فشل تحميل البيانات'</span>);
+      }
+    } <span class="keyword">catch</span> (e) {
+      <span class="keyword">throw</span> <span class="class-name">Exception</span>(<span class="string">'خطأ في الاتصال: $e'</span>);
+    }
+  }
+
+  <span class="comment">// جلب مستخدم واحد</span>
+  <span class="keyword">static</span> <span class="class-name">Future</span>&lt;<span class="class-name">User</span>&gt; <span class="function">fetchUserById</span>(<span class="keyword">int</span> id) <span class="keyword">async</span> {
+    <span class="keyword">final</span> response = <span class="keyword">await</span> http.<span class="function">get</span>(
+      <span class="class-name">Uri</span>.<span class="function">parse</span>(<span class="string">'$baseUrl/users/$id'</span>),
+    );
+
+    <span class="keyword">if</span> (response.statusCode == <span class="number">200</span>) {
+      <span class="keyword">return</span> <span class="class-name">User</span>.<span class="function">fromJson</span>(json.<span class="function">decode</span>(response.body));
+    } <span class="keyword">else</span> {
+      <span class="keyword">throw</span> <span class="class-name">Exception</span>(<span class="string">'فشل تحميل المستخدم'</span>);
+    }
+  }
+}</code></pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>providers/user_provider.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">import</span> <span class="string">'package:flutter_riverpod/flutter_riverpod.dart'</span>;
+<span class="keyword">import</span> <span class="string">'../services/user_service.dart'</span>;
+<span class="keyword">import</span> <span class="string">'../models/user.dart'</span>;
+
+<span class="comment">// FutureProvider لجلب جميع المستخدمين</span>
+<span class="keyword">final</span> usersProvider = <span class="class-name">FutureProvider</span>&lt;<span class="class-name">List</span>&lt;<span class="class-name">User</span>&gt;&gt;((ref) <span class="keyword">async</span> {
+  <span class="keyword">return</span> <span class="keyword">await</span> <span class="class-name">UserService</span>.<span class="function">fetchUsers</span>();
+});
+
+<span class="comment">// FutureProvider.family لجلب مستخدم محدد</span>
+<span class="keyword">final</span> userByIdProvider = <span class="class-name">FutureProvider</span>.<span class="function">family</span>&lt;<span class="class-name">User</span>, <span class="keyword">int</span>&gt;((ref, id) <span class="keyword">async</span> {
+  <span class="keyword">return</span> <span class="keyword">await</span> <span class="class-name">UserService</span>.<span class="function">fetchUserById</span>(id);
+});</code></pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>screens/users_screen.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">class</span> <span class="class-name">UsersScreen</span> <span class="keyword">extends</span> <span class="class-name">ConsumerWidget</span> {
+  <span class="keyword">const</span> <span class="class-name">UsersScreen</span>({<span class="class-name">Key</span>? key}) : <span class="keyword">super</span>(key: key);
+
+  <span class="keyword">@override</span>
+  <span class="class-name">Widget</span> <span class="function">build</span>(<span class="class-name">BuildContext</span> context, <span class="class-name">WidgetRef</span> ref) {
+    <span class="keyword">final</span> usersAsync = ref.<span class="function">watch</span>(usersProvider);
+
+    <span class="keyword">return</span> <span class="class-name">Scaffold</span>(
+      appBar: <span class="class-name">AppBar</span>(
+        title: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'قائمة المستخدمين'</span>),
+        actions: [
+          <span class="class-name">IconButton</span>(
+            icon: <span class="keyword">const</span> <span class="class-name">Icon</span>(<span class="class-name">Icons</span>.refresh),
+            onPressed: () {
+              <span class="comment">// إعادة تحميل البيانات</span>
+              ref.<span class="function">invalidate</span>(usersProvider);
+            },
+          ),
+        ],
+      ),
+      body: usersAsync.<span class="function">when</span>(
+        <span class="comment">// حالة التحميل</span>
+        loading: () =&gt; <span class="keyword">const</span> <span class="class-name">Center</span>(
+          child: <span class="class-name">Column</span>(
+            mainAxisAlignment: <span class="class-name">MainAxisAlignment</span>.center,
+            children: [
+              <span class="class-name">CircularProgressIndicator</span>(),
+              <span class="class-name">SizedBox</span>(height: <span class="number">16</span>),
+              <span class="class-name">Text</span>(<span class="string">'جاري تحميل البيانات...'</span>),
+            ],
+          ),
+        ),
+        <span class="comment">// حالة الخطأ</span>
+        error: (error, stack) =&gt; <span class="class-name">Center</span>(
+          child: <span class="class-name">Column</span>(
+            mainAxisAlignment: <span class="class-name">MainAxisAlignment</span>.center,
+            children: [
+              <span class="keyword">const</span> <span class="class-name">Icon</span>(
+                <span class="class-name">Icons</span>.error_outline,
+                size: <span class="number">80</span>,
+                color: <span class="class-name">Colors</span>.red,
+              ),
+              <span class="keyword">const</span> <span class="class-name">SizedBox</span>(height: <span class="number">16</span>),
+              <span class="class-name">Text</span>(
+                <span class="string">'حدث خطأ: $error'</span>,
+                textAlign: <span class="class-name">TextAlign</span>.center,
+              ),
+              <span class="keyword">const</span> <span class="class-name">SizedBox</span>(height: <span class="number">16</span>),
+              <span class="class-name">ElevatedButton</span>(
+                onPressed: () =&gt; ref.<span class="function">invalidate</span>(usersProvider),
+                child: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'إعادة المحاولة'</span>),
+              ),
+            ],
+          ),
+        ),
+        <span class="comment">// حالة النجاح</span>
+        data: (users) =&gt; <span class="class-name">ListView</span>.<span class="function">builder</span>(
+          itemCount: users.<span class="function">length</span>,
+          itemBuilder: (context, index) {
+            <span class="keyword">final</span> user = users[index];
+            <span class="keyword">return</span> <span class="class-name">Card</span>(
+              margin: <span class="keyword">const</span> <span class="class-name">EdgeInsets</span>.<span class="function">symmetric</span>(
+                horizontal: <span class="number">16</span>,
+                vertical: <span class="number">8</span>,
+              ),
+              child: <span class="class-name">ListTile</span>(
+                leading: <span class="class-name">CircleAvatar</span>(
+                  backgroundImage: <span class="class-name">NetworkImage</span>(user.avatar),
+                ),
+                title: <span class="class-name">Text</span>(
+                  user.name,
+                  style: <span class="keyword">const</span> <span class="class-name">TextStyle</span>(
+                    fontWeight: <span class="class-name">FontWeight</span>.bold,
+                  ),
+                ),
+                subtitle: <span class="class-name">Text</span>(user.email),
+                trailing: <span class="keyword">const</span> <span class="class-name">Icon</span>(<span class="class-name">Icons</span>.arrow_forward_ios),
+                onTap: () {
+                  <span class="class-name">Navigator</span>.<span class="function">push</span>(
+                    context,
+                    <span class="class-name">MaterialPageRoute</span>(
+                      builder: (_) =&gt; <span class="class-name">UserDetailScreen</span>(userId: user.id),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="info-box info">
+                    <strong>💡 ملاحظة مهمة:</strong>
+                    FutureProvider يُنفذ مرة واحدة فقط. إذا أردت إعادة تحميل البيانات، استخدم ref.invalidate() أو استخدم StateNotifierProvider مع Future.
+                </div>
+            </div>
+
+            <!-- StreamProvider -->
+            <div class="section">
+                <h2>6️⃣ StreamProvider - للبيانات المستمرة</h2>
+                <span class="badge advanced">متقدم</span>
+                <p>
+                    مثالي للبيانات التي تتحدث باستمرار مثل Firebase Realtime Database، WebSockets، أو Timer.
+                </p>
+
+                <div class="example-card">
+                    <h4>📱 مثال 1: ساعة حية (Live Clock)</h4>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>providers/clock_provider.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">import</span> <span class="string">'package:flutter_riverpod/flutter_riverpod.dart'</span>;
+
+<span class="comment">// StreamProvider لساعة حية تتحدث كل ثانية</span>
+<span class="keyword">final</span> clockProvider = <span class="class-name">StreamProvider</span>&lt;<span class="class-name">DateTime</span>&gt;((ref) {
+  <span class="keyword">return</span> <span class="class-name">Stream</span>.<span class="function">periodic</span>(
+    <span class="keyword">const</span> <span class="class-name">Duration</span>(seconds: <span class="number">1</span>),
+    (_) =&gt; <span class="class-name">DateTime</span>.<span class="function">now</span>(),
+  );
+});
+
+<span class="comment">// مثال: عداد تنازلي</span>
+<span class="keyword">final</span> countdownProvider = <span class="class-name">StreamProvider</span>.<span class="function">autoDispose</span>&lt;<span class="keyword">int</span>&gt;((ref) {
+  <span class="keyword">return</span> <span class="class-name">Stream</span>.<span class="function">periodic</span>(
+    <span class="keyword">const</span> <span class="class-name">Duration</span>(seconds: <span class="number">1</span>),
+    (count) =&gt; <span class="number">60</span> - count,
+  ).<span class="function">take</span>(<span class="number">61</span>); <span class="comment">// من 60 إلى 0</span>
+});</code></pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>screens/clock_screen.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">import</span> <span class="string">'package:intl/intl.dart'</span>;
+
+<span class="keyword">class</span> <span class="class-name">ClockScreen</span> <span class="keyword">extends</span> <span class="class-name">ConsumerWidget</span> {
+  <span class="keyword">const</span> <span class="class-name">ClockScreen</span>({<span class="class-name">Key</span>? key}) : <span class="keyword">super</span>(key: key);
+
+  <span class="keyword">@override</span>
+  <span class="class-name">Widget</span> <span class="function">build</span>(<span class="class-name">BuildContext</span> context, <span class="class-name">WidgetRef</span> ref) {
+    <span class="keyword">final</span> clockAsync = ref.<span class="function">watch</span>(clockProvider);
+
+    <span class="keyword">return</span> <span class="class-name">Scaffold</span>(
+      appBar: <span class="class-name">AppBar</span>(
+        title: <span class="keyword">const</span> <span class="class-name">Text</span>(<span class="string">'الساعة الحية'</span>),
+      ),
+      body: <span class="class-name">Center</span>(
+        child: clockAsync.<span class="function">when</span>(
+          loading: () =&gt; <span class="keyword">const</span> <span class="class-name">CircularProgressIndicator</span>(),
+          error: (e, s) =&gt; <span class="class-name">Text</span>(<span class="string">'خطأ: $e'</span>),
+          data: (time) {
+            <span class="keyword">final</span> formatter = <span class="class-name">DateFormat</span>(<span class="string">'HH:mm:ss'</span>);
+            <span class="keyword">final</span> dateFormatter = <span class="class-name">DateFormat</span>(<span class="string">'yyyy-MM-dd'</span>);
+            
+            <span class="keyword">return</span> <span class="class-name">Column</span>(
+              mainAxisAlignment: <span class="class-name">MainAxisAlignment</span>.center,
+              children: [
+                <span class="class-name">Text</span>(
+                  formatter.<span class="function">format</span>(time),
+                  style: <span class="keyword">const</span> <span class="class-name">TextStyle</span>(
+                    fontSize: <span class="number">72</span>,
+                    fontWeight: <span class="class-name">FontWeight</span>.bold,
+                    color: <span class="class-name">Colors</span>.blue,
+                  ),
+                ),
+                <span class="keyword">const</span> <span class="class-name">SizedBox</span>(height: <span class="number">20</span>),
+                <span class="class-name">Text</span>(
+                  dateFormatter.<span class="function">format</span>(time),
+                  style: <span class="keyword">const</span> <span class="class-name">TextStyle</span>(
+                    fontSize: <span class="number">24</span>,
+                    color: <span class="class-name">Colors</span>.grey,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}</code></pre>
+                    </div>
+                </div>
+
+                <div class="example-card">
+                    <h4>📱 مثال 2: محاكاة Firebase Realtime</h4>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>providers/messages_provider.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">import</span> <span class="string">'dart:async'</span>;
+<span class="keyword">import</span> <span class="string">'package:flutter_riverpod/flutter_riverpod.dart'</span>;
+
+<span class="keyword">class</span> <span class="class-name">Message</span> {
+  <span class="keyword">final</span> <span class="class-name">String</span> id;
+  <span class="keyword">final</span> <span class="class-name">String</span> text;
+  <span class="keyword">final</span> <span class="class-name">DateTime</span> timestamp;
+
+  <span class="class-name">Message</span>({
+    required <span class="keyword">this</span>.id,
+    required <span class="keyword">this</span>.text,
+    required <span class="keyword">this</span>.timestamp,
+  });
+}
+
+<span class="comment">// محاكاة Firebase Stream</span>
+<span class="keyword">class</span> <span class="class-name">MessageService</span> {
+  <span class="keyword">static</span> <span class="class-name">Stream</span>&lt;<span class="class-name">List</span>&lt;<span class="class-name">Message</span>&gt;&gt; <span class="function">getMessagesStream</span>() {
+    <span class="keyword">return</span> <span class="class-name">Stream</span>.<span class="function">periodic</span>(
+      <span class="keyword">const</span> <span class="class-name">Duration</span>(seconds: <span class="number">3</span>),
+      (count) {
+        <span class="keyword">return</span> <span class="class-name">List</span>.<span class="function">generate</span>(
+          count + <span class="number">1</span>,
+          (i) =&gt; <span class="class-name">Message</span>(
+            id: <span class="string">'msg_$i'</span>,
+            text: <span class="string">'رسالة رقم ${i + 1}'</span>,
+            timestamp: <span class="class-name">DateTime</span>.<span class="function">now</span>(),
+          ),
+        );
+      },
+    );
+  }
+}
+
+<span class="keyword">final</span> messagesStreamProvider = <span class="class-name">StreamProvider</span>&lt;<span class="class-name">List</span>&lt;<span class="class-name">Message</span>&gt;&gt;((ref) {
+  <span class="keyword">return</span> <span class="class-name">MessageService</span>.<span class="function">getMessagesStream</span>();
+});</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Family & AutoDispose -->
+            <div class="section">
+                <h2>7️⃣ Family & AutoDispose Modifiers</h2>
+                <span class="badge pro">للمحترفين</span>
+
+                <h3>📦 Family - تمرير معاملات للـ Providers</h3>
+                <p>
+                    يسمح بإنشاء providers ديناميكية بناءً على معاملات. مفيد جدًا لجلب بيانات محددة.
+                </p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>مثال: Provider.family</span>
+                        <span class="code-lang">Dart</span>
+                    </div>
+                    <pre><code><span class="comment">// مثال 1: جلب منتج حسب ID</span>
+<span class="keyword">final</span> productProvider = <span class="class-name">FutureProvider</span>.<span class="function">family</span>&lt;<span class="class-name">Product</span>, <span class="keyword">int</span>&gt;((ref, id) <span class="keyword">async</span> {
+  <span class="keyword">return</span> <span class="keyword">await</span> <span class="class-name">ProductService</span>.<span class="function">fetchProduct</span>(id);
+});
+
+<span class="comment">// الاستخدام في الواجهة</span>
+<span class="keyword">class</span> <span class="class-name">ProductWidget</span> <span class="keyword">extends</span> <span class="class-name">ConsumerWidget</span> {
+  <span class="keyword">final</span> <span class="keyword">int</span> productId;
+  
+  <span class="keyword">const</span> <span class="class-name">ProductWidget</span>({required <span class="keyword">this</span>.productId});
+
+  <span class="keyword">@override</span>
+  <span class="class-name">Widget</span> <span class="function">build</span>(<span class="class-name">BuildContext</span> context, <span class="class-name">WidgetRef</span> ref) {
+    <span class="keyword">final</span> productAsync = ref.<span class="function">watch</span>(productProvider(productId));
+    
+    <span class="keyword">return</span> productAsync.<span class="function">when</span>(
+      loading: () =&gt; <span class="keyword">const</span> <span class="class-name">CircularProgressIndicator</span>(),
+      error: (e, s) =&gt; <span class="class-name">Text</span>(<span class="string">'خطأ: $e'</span>),
+      data: (product) =&gt; <span class="class-name">Text</span>(product.name),
+    );
+  }
+}
+
+<span class="comment">// مثال 2: فلترة البيانات</span>
+<span class="keyword">enum</span> <span class="class-name">TodoFilter</span> { all, completed, pending }
+
+<span class="keyword">final</span> filteredTodosProvider = <span class="class-name">Provider</span>.<span class="function">family</span>&lt;<span class="class-name">List</span>&lt;<span class="class-name">Todo</span>&gt;, <span class="class-name">TodoFilter</span>&gt;((ref, filter) {
+  <span class="keyword">final</span> todos = ref.<span class="function">watch</span>(todoProvider);
+  
+  <span class="keyword">switch</span> (filter) {
+    <span class="keyword">case</span> <span class="class-name">TodoFilter</span>.completed:
+      <span class="keyword">return</span> todos.<span class="function">where</span>((t) =&gt; t.isCompleted).<span class="function">toList</span>();
+    <span class="keyword">case</span> <span class="class-name">TodoFilter</span>.pending:
+      <span class="keyword">return</span> todos.<span class="function">where</span>((t) =&gt; !t.isCompleted).<span class="function">toList</span>();
+    <span class="keyword">case</span> <span class="class-name">TodoFilter</span>.all:
+    <span class="keyword">default</span>:
+      <span class="keyword">return</span> todos;
+  }
+});</code></pre>
+                </div>
+
+                <h3>♻️ AutoDispose - التنظيف التلقائي</h3>
+                <p>
+                    يحرر الموارد تلقائيًا عندما لا يكون Provider مستخدمًا. مهم جدًا لتحسين الأداء وتجنب تسرب الذاكرة.
+                </p>
+
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>مثال: AutoDispose</span>
+                        <span class="code-lang">Dart</span>
+                    </div>
+                    <pre><code><span class="comment">// Provider مع AutoDispose</span>
+<span class="keyword">final</span> searchProvider = <span class="class-name">StateNotifierProvider</span>.<span class="function">autoDispose</span>&lt;<span class="class-name">SearchNotifier</span>, <span class="class-name">String</span>&gt;((ref) {
+  <span class="keyword">return</span> <span class="class-name">SearchNotifier</span>();
+});
+
+<span class="comment">// FutureProvider مع AutoDispose و Family</span>
+<span class="keyword">final</span> searchResultsProvider = <span class="class-name">FutureProvider</span>.<span class="function">autoDispose</span>.<span class="function">family</span>&lt;<span class="class-name">List</span>&lt;<span class="class-name">String</span>&gt;, <span class="class-name">String</span>&gt;((ref, query) <span class="keyword">async</span> {
+  <span class="comment">// سيتم التنظيف تلقائيًا عند مغادرة الشاشة</span>
+  <span class="keyword">if</span> (query.<span class="function">isEmpty</span>) <span class="keyword">return</span> [];
+  
+  <span class="keyword">await</span> <span class="class-name">Future</span>.<span class="function">delayed</span>(<span class="keyword">const</span> <span class="class-name">Duration</span>(milliseconds: <span class="number">500</span>));
+  <span class="keyword">return</span> [<span class="string">'نتيجة 1'</span>, <span class="string">'نتيجة 2'</span>, <span class="string">'نتيجة 3'</span>];
+});
+
+<span class="comment">// استخدام keepAlive لمنع التنظيف</span>
+<span class="keyword">final</span> cacheProvider = <span class="class-name">FutureProvider</span>.<span class="function">autoDispose</span>&lt;<span class="class-name">String</span>&gt;((ref) <span class="keyword">async</span> {
+  <span class="comment">// الاحتفاظ بالبيانات حتى بعد عدم الاستخدام</span>
+  ref.<span class="function">keepAlive</span>();
+  
+  <span class="keyword">return</span> <span class="keyword">await</span> <span class="class-name">ExpensiveService</span>.<span class="function">fetchData</span>();
+});</code></pre>
+                </div>
+
+                <div class="info-box warning">
+                    <strong>⚠️ متى تستخدم AutoDispose؟</strong>
+                    استخدمه دائمًا مع Providers التي تعتمد على معاملات (Family) أو التي تستهلك موارد كثيرة مثل Streams و Timers.
+                </div>
+            </div>
+
+            <!-- أمثلة متقدمة -->
+            <div class="section">
+                <h2>🎨 أمثلة عملية متقدمة</h2>
+
+                <div class="example-card">
+                    <h4>📱 مثال 3: نظام سلة تسوق كامل</h4>
+                    
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>models/cart_item.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">class</span> <span class="class-name">Product</span> {
+  <span class="keyword">final</span> <span class="class-name">String</span> id;
+  <span class="keyword">final</span> <span class="class-name">String</span> name;
+  <span class="keyword">final</span> <span class="keyword">double</span> price;
+  <span class="keyword">final</span> <span class="class-name">String</span> image;
+
+  <span class="class-name">Product</span>({
+    required <span class="keyword">this</span>.id,
+    required <span class="keyword">this</span>.name,
+    required <span class="keyword">this</span>.price,
+    required <span class="keyword">this</span>.image,
+  });
+}
+
+<span class="keyword">class</span> <span class="class-name">CartItem</span> {
+  <span class="keyword">final</span> <span class="class-name">Product</span> product;
+  <span class="keyword">final</span> <span class="keyword">int</span> quantity;
+
+  <span class="class-name">CartItem</span>({
+    required <span class="keyword">this</span>.product,
+    required <span class="keyword">this</span>.quantity,
+  });
+
+  <span class="class-name">CartItem</span> <span class="function">copyWith</span>({<span class="keyword">int</span>? quantity}) {
+    <span class="keyword">return</span> <span class="class-name">CartItem</span>(
+      product: product,
+      quantity: quantity ?? <span class="keyword">this</span>.quantity,
+    );
+  }
+
+  <span class="keyword">double</span> <span class="keyword">get</span> totalPrice =&gt; product.price * quantity;
+}</code></pre>
+                    </div>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span>providers/cart_provider.dart</span>
+                            <span class="code-lang">Dart</span>
+                        </div>
+                        <pre><code><span class="keyword">class</span> <span class="class-name">CartNotifier</span> <span class="keyword">extends</span> <span class="class-name">StateNotifier</span>&lt;<span class="class-name">List</span>&lt;<span class="class-name">CartItem</span>&gt;&gt; {
+  <span class="class-name">CartNotifier</span>() : <span class="keyword">super</span>([]);
+
+  <span class="comment">// إضافة منتج</span>
+  <span class="keyword">void</span> <span class="function">addProduct</span>(<span class="class-name">Product</span> product) {
+    <span class="keyword">final</span> existingIndex = state.<span class="function">indexWhere</span>(
+      (item) =&gt; item.product.id == product.id,
+    );
+
+    <span class="keyword">if</span> (existingIndex &gt;= <span class="number">0</span>) {
+      <span class="comment">// زيادة الكمية إذا كان المنتج موجودًا</span>
+      state = [
+        <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; state.<span class="function">length</span>; i++)
+          <span class="keyword">if</span> (i == existingIndex)
+            state[i].<span class="function">copyWith</span>(quantity: state[i].quantity + <span class="number">1</span>)
+          <span class="keyword">else</span>
+            state[i],
+      ];
+    } <span class="keyword">else</span> {
+      <span class="comment">// إضافة منتج جديد</span>
+      state = [
+        ...state,
+        <span class="class-name">CartItem</span>(product: product, quantity: <span class="number">1</span>),
+      ];
+    }
+  }
+
+  <span class="comment">// حذف منتج</span>
+  <span class="keyword">void</span> <span class="function">removeProduct</span>(<span class="class-name">String</span> productId) {
+    state = state.<span class="function">where</span>((item) =&gt; item.product.id != productId).<span class="function">toList</span>();
+  }
+
+  <span class="comment">// تحديث الكمية</span>
+  <span class="keyword">void</span> <span class="function">updateQuantity</span>(<span class="class-name">String</span> productId, <span class="keyword">int</span> quantity) {
+    <span class="keyword">if</span> (quantity &lt;= <span class="number">0</span>) {
+      <span class="function">removeProduct</span>(productId);
+      <span class="keyword">return</span>;
+    }
+
+    state = [
+      <span class="keyword">for</span> (<span class="keyword">final</span> item <span class="keyword">in</span> state)
+        <span class="keyword">if</span> (item.product.id == productId)
+          item.<span class="function">copyWith</span>(quantity: quantity)
+        <span class="keyword">else</span>
+          item,
+    ];
+  }
+
+  <span class="comment">// تفريغ السلة</span>
+  <span class="keyword">void</span> <span class="function">clearCart</span>() {
+    state = [];
+  }
+}
+
+<span class="keyword">final</span> cartProvider = <span class="class-name">StateNotifierProvider</span>&lt;<span class="class-name">CartNotifier</span>, <span class="class-name">List</span>&lt;<span class="class-name">CartItem</span>&gt;&gt;((ref) {
+  <span class="keyword">return</span> <span class="class-name">CartNotifier</span>();
+});
+
+<span class="comment">// حساب المجموع الكلي</span>
+<span class="keyword">final</span> cartTotalProvider = <span class="class-name">Provider</span>&lt;<span class="keyword">double</span>&gt;((ref) {
+  <span class="keyword">final</span> cart = ref.<span class="function">watch</span>(cartProvider);
+  <span class="keyword">return</span> cart.<span class="function">fold</span>(<span class="number">0.0</span>, (sum, item) =&gt; sum + item.totalPrice);
+});
+
+<span class="comment">// عدد العناصر في السلة</span>
+<span class="keyword">final</span> cartItemCountProvider = <span class="class-name">Provider</span>&lt;<span class="keyword">int</span>&gt;((ref) {
+  <span class="keyword">final</span> cart = ref.<span class="function">watch</span>(cartProvider);
+  <span class="keyword">return</span> cart.<span class="function">fold</span>(<span class="number">0</span>, (sum, item) =&gt; sum + item.quantity);
+});</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أفضل الممارسات -->
+            <div class="section">
+                <h2>✅ أفضل الممارسات</h2>
+
+                <h3>1️⃣ تنظيم الملفات</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>هيكل المشروع الموصى به</span>
+                        <span class="code-lang">Structure</span>
+                    </div>
+                    <pre><code>lib/
+├── models/
+│   ├── user.dart
+│   ├── product.dart
+│   └── cart_item.dart
+├── providers/
+│   ├── auth_provider.dart
+│   ├── cart_provider.dart
+│   └── products_provider.dart
+├── services/
+│   ├── api_service.dart
+│   └── storage_service.dart
+├── screens/
+│   ├── home_screen.dart
+│   └── cart_screen.dart
+└── main.dart</code></pre>
+                </div>
+
+                <h3>2️⃣ استخدم ref.read() للتعديل فقط</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>الطريقة الصحيحة</span>
+                        <span class="code-lang">Dart</span>
+                    </div>
+                    <pre><code><span class="comment">// ✅ صحيح: استخدم watch للمراقبة</span>
+<span class="keyword">final</span> count = ref.<span class="function">watch</span>(counterProvider);
+
+<span class="comment">// ✅ صحيح: استخدم read للتعديل</span>
+<span class="class-name">ElevatedButton</span>(
+  onPressed: () {
+    ref.<span class="function">read</span>(counterProvider.notifier).state++;
+  },
+  child: <span class="class-name">Text</span>(<span class="string">'زيادة'</span>),
+);
+
+<span class="comment">// ❌ خطأ: لا تستخدم watch في onPressed</span>
+<span class="class-name">ElevatedButton</span>(
+  onPressed: () {
+    ref.<span class="function">watch</span>(counterProvider.notifier).state++; <span class="comment">// خطأ!</span>
+  },
+  child: <span class="class-name">Text</span>(<span class="string">'زيادة'</span>),
+);</code></pre>
+                </div>
+
+                <h3>3️⃣ استخدم const constructors</h3>
+                <div class="info-box success">
+                    <strong>💚 نصيحة:</strong>
+                    استخدم const مع الـ Widgets كلما أمكن لتحسين الأداء. ConsumerWidget يدعم const.
+                </div>
+
+                <h3>4️⃣ اختبر providers بسهولة</h3>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>test/counter_test.dart</span>
+                        <span class="code-lang">Dart</span>
+                    </div>
+                    <pre><code><span class="keyword">import</span> <span class="string">'package:flutter_test/flutter_test.dart'</span>;
+<span class="keyword">import</span> <span class="string">'package:flutter_riverpod/flutter_riverpod.dart'</span>;
+
+<span class="keyword">void</span> <span class="function">main</span>() {
+  <span class="function">test</span>(<span class="string">'Counter should increment'</span>, () {
+    <span class="keyword">final</span> container = <span class="class-name">ProviderContainer</span>();
+    
+    <span class="comment">// قراءة القيمة الابتدائية</span>
+    <span class="function">expect</span>(container.<span class="function">read</span>(counterProvider), <span class="number">0</span>);
+    
+    <span class="comment">// زيادة القيمة</span>
+    container.<span class="function">read</span>(counterProvider.notifier).state++;
+    
+    <span class="comment">// التحقق من النتيجة</span>
+    <span class="function">expect</span>(container.<span class="function">read</span>(counterProvider), <span class="number">1</span>);
+    
+    <span class="comment">// تنظيف</span>
+    container.<span class="function">dispose</span>();
+  });
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- الخاتمة -->
+            <div class="section">
+                <h2>🎓 الخاتمة والموارد</h2>
+                
+                <h3>📚 ما تعلمناه</h3>
+                <ul>
+                    <li>المفاهيم الأساسية لـ Riverpod</li>
+                    <li>أنواع Providers المختلفة واستخداماتها</li>
+                    <li>Family و AutoDispose Modifiers</li>
+                    <li>أمثلة عملية متقدمة</li>
+                    <li>أفضل الممارسات والاختبارات</li>
+                </ul>
+
+                <h3>🔗 موارد إضافية</h3>
+                <div class="features">
+                    <div class="feature-card">
+                        <h4>📖 الوثائق الرسمية</h4>
+                        <p>riverpod.dev</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>💬 المجتمع</h4>
+                        <p>Discord & GitHub</p>
+                    </div>
+                    <div class="feature-card">
+                        <h4>🎥 فيديوهات تعليمية</h4>
+                        <p>YouTube Tutorials</p>
+                    </div>
+                </div>
+
+                <div class="info-box success">
+                    <strong>🎉 تهانينا!</strong>
+                    أنت الآن جاهز لبناء تطبيقات Flutter احترافية باستخدام Riverpod. استمر في التعلم والتطبيق!
+                </div>
+
+                <div style="text-align: center; margin-top: 40px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>
+                تم الإعداد بواسطة <strong>Abdelrhman Nada</strong> 
+                | 
+                <a href="https://github.com/riverpod" target="_blank">Riverpod GitHub</a>
+            </p>
+            <p style="margin-top: 10px; font-size: 0.9em; opacity: 0.8;">
+                هذا الدليل مفتوح المصدر ومتاح للجميع | MIT License
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // إضافة تأثيرات تفاعلية
+        document.addEventListener('DOMContentLoaded', function() {
+            // تفعيل الأكواد
+            const codeBlocks = document.querySelectorAll('pre code');
+            codeBlocks.forEach(block => {
+                block.addEventListener('click', function() {
+                    const selection = window.getSelection();
+                    const range = document.createRange();
+                    range.selectNodeContents(this);
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                });
+            });
+
+            // رسالة نسخ
+            codeBlocks.forEach(block => {
+                block.parentElement.style.position = 'relative';
+                const copyBtn = document.createElement('button');
+                copyBtn.textContent = '📋 نسخ';
+                copyBtn.style.cssText = `
+                    position: absolute;
+                    top: 10px;
+                    left: 10px;
+                    background: rgba(255,255,255,0.2);
+                    color: white;
+                    border: none;
+                    padding: 5px 15px;
+                    border-radius: 5px;
+                    cursor: pointer;
+                    font-family: 'Cairo', sans-serif;
+                    font-size: 12px;
+                    opacity: 0;
+                    transition: opacity 0.3s;
+                `;
+                
+                block.parentElement.addEventListener('mouseenter', () => {
+                    copyBtn.style.opacity = '1';
+                });
+                
+                block.parentElement.addEventListener('mouseleave', () => {
+                    copyBtn.style.opacity = '0';
+                });
+
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(block.textContent);
+                    copyBtn.textContent = '✅ تم النسخ';
+                    setTimeout(() => {
+                        copyBtn.textContent = '📋 نسخ';
+                    }, 2000);
+                });
+
+                block.parentElement.appendChild(copyBtn);
+            });
+        });
+    </script>
+</body>
+</html>
